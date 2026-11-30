@@ -21,6 +21,11 @@
 
 ## Fly.io
 
-`fly.toml` and `Dockerfile` are included. Set `PSN_NPSSO` and `PSN_MCP_SECRET` as Fly
-secrets, deploy, then add `https://<app>.fly.dev/mcp/<PSN_MCP_SECRET>` in claude.ai under
+Use the Dockerfile and fly.toml that Fly Launch generates, and make sure that:
+
+- `[env]` in fly.toml sets `PSN_MCP_TRANSPORT = "http"`, `HOST = "0.0.0.0"` and a `PORT`
+  equal to `[http_service] internal_port`;
+- `PSN_NPSSO` and `PSN_MCP_SECRET` are set as Fly secrets.
+
+Then add `https://<app>.fly.dev/mcp/<PSN_MCP_SECRET>` in claude.ai under
 Settings → Connectors → Add custom connector (no authentication).
