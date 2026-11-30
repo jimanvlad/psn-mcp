@@ -13,7 +13,8 @@ WORKDIR /app
 ENV NODE_ENV="production"
 
 # Install pnpm
-ARG PNPM_VERSION=latest
+# pnpm 10 matches the project's CI; pnpm 11 fails on the esbuild build-script policy.
+ARG PNPM_VERSION=10
 RUN npm install -g pnpm@$PNPM_VERSION
 
 
@@ -25,7 +26,7 @@ RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y build-essential node-gyp pkg-config python-is-python3
 
 # Install node modules
-COPY .npmrc package.json pnpm-lock.yaml ./
+COPY .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile --prod=false
 
 # Copy application code

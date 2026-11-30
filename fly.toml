@@ -7,6 +7,14 @@ app = 'psn-mcp'
 primary_region = 'iad'
 
 [build]
+[env]
+  # Remote (HTTP) mode for claude.ai connectors; see REMOTE.md.
+  # Secrets: PSN_NPSSO and PSN_MCP_SECRET. Endpoint: /mcp/<PSN_MCP_SECRET>
+  PSN_MCP_TRANSPORT = 'http'
+  HOST = '0.0.0.0'
+  PORT = '3000'  # must match internal_port
+  PSN_STORE_LOCALE = 'en-gb'
+
 [http_service]
   internal_port = 3000
   force_https = true
