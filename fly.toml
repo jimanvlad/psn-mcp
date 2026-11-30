@@ -4,7 +4,7 @@
 #   PSN_MCP_SECRET  long random string (openssl rand -hex 32)
 # The connector URL is then https://<app>.fly.dev/mcp/<PSN_MCP_SECRET>
 app = "psn-mcp"
-primary_region = "lhr"
+primary_region = "iad"
 
 [build]
   dockerfile = "Dockerfile"
