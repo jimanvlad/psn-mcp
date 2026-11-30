@@ -1,4 +1,4 @@
-# fly.toml app configuration file generated for psn-mcp on 2026-11-30T15:54:42Z
+# fly.toml app configuration file generated for psn-mcp on 2026-11-30T16:03:55Z
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
@@ -8,11 +8,9 @@ primary_region = 'iad'
 
 [build]
 [env]
-  # Remote (HTTP) mode for claude.ai connectors; see REMOTE.md.
-  # Secrets: PSN_NPSSO and PSN_MCP_SECRET. Endpoint: /mcp/<PSN_MCP_SECRET>
-  PSN_MCP_TRANSPORT = 'http'
   HOST = '0.0.0.0'
-  PORT = '3000'  # must match internal_port
+  PORT = '3000'
+  PSN_MCP_TRANSPORT = 'http'
   PSN_STORE_LOCALE = 'en-gb'
 
 [http_service]
