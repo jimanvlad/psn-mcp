@@ -9,6 +9,7 @@ import { PsnHttpClient } from "./psn/http.js";
 import { PsnApi } from "./psn/api.js";
 import { PsnStore } from "./psn/store.js";
 import { createPsnMcpServer } from "./server.js";
+import { serveHttp } from "./http.js";
 
 // Read the version at runtime rather than hardcoding it. package.json sits one
 // level up from this file in both dev (src/) and the published package (dist/),
@@ -22,7 +23,9 @@ const { version } = JSON.parse(
 
 async function main(): Promise<void> {
   const npsso = process.env.PSN_NPSSO || (await loadStoredNpsso()) || "";
-  if (!npsso) {
+  if (!npsso && process.env.PSN_MCP_TRANSPORT === "http") {
+    console.error("warning: PSN_NPSSO is not set - account tools will fail until it is.");
+  } else if (!npsso) {
     // stdout is reserved for the MCP protocol; diagnostics go to stderr.
     console.error(
       "warning: no PSN credentials are configured - account tools will fail until login completes.\n" +
@@ -37,6 +40,20 @@ async function main(): Promise<void> {
   const psn = new PsnApi(new PsnHttpClient(tokens));
   // Store browsing is public web data; no PSN account needed.
   const store = new PsnStore(process.env.PSN_STORE_LOCALE ?? "en-us");
+
+  // PSN_MCP_TRANSPORT=http serves Streamable HTTP for remote clients (e.g. a
+  // claude.ai custom connector) at /mcp/<PSN_MCP_SECRET>. Credentials must come
+  // from PSN_NPSSO there, so the browser-login tools are left out.
+  if (process.env.PSN_MCP_TRANSPORT === "http") {
+    serveHttp({
+      host: process.env.HOST ?? "127.0.0.1",
+      port: Number(process.env.PORT ?? "8000"),
+      secret: process.env.PSN_MCP_SECRET ?? "",
+      createServer: () =>
+        createPsnMcpServer(version, psn, store, tokens, { browserLogin: false }),
+    });
+    return;
+  }
 
   // serveStdio selects the 2026-07-28 or legacy protocol era from the
   // connection's opening exchange and pins one server instance to it.

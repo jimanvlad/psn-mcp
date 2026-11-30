@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import type { TokenManager } from "./psn/auth.js";
 import type { PsnApi } from "./psn/api.js";
 import type { PsnStore } from "./psn/store.js";
-import { registerTools } from "./tools.js";
+import { registerTools, type RegisterToolsOptions } from "./tools.js";
 
 /** Build a protocol server for one negotiated MCP connection. */
 export function createPsnMcpServer(
@@ -10,6 +10,7 @@ export function createPsnMcpServer(
   psn: PsnApi,
   store: PsnStore,
   tokens: TokenManager,
+  options: RegisterToolsOptions = {},
 ): McpServer {
   const server = new McpServer(
     { name: "psn-mcp", version },
@@ -22,6 +23,6 @@ export function createPsnMcpServer(
       },
     },
   );
-  registerTools(server, psn, store, tokens);
+  registerTools(server, psn, store, tokens, options);
   return server;
 }
